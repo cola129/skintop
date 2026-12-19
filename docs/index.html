@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkinTop: цены на скины CS2 и Dota 2</title>
+<meta name="claude:search" content="SkinTop: каталог всех скинов CS2 и предметов Dota 2 с ценами топ-5 маркетов: Skinport, DMarket, CSFloat, Market.Dota2, LIS-SKINS и Waxpeer. Список идёт от самых дорогих к дешёвым, есть поиск, фильтры по ножам, перчаткам, износу, StatTrak, герою и редкости. Тёмный игровой интерфейс, похож на сайты сравнения цен на скины.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#121317);--card:light-dark(#fff,#1b1d23);--line:light-dark(#dde0e6,#2a2d35);--ink:light-dark(#14161b,#eceef2);--mute:light-dark(#5b6170,#979dab);--acc:light-dark(#1f7fd1,#5cb3f5);--cs:#de9b35;--dota:#c8412f;--best:light-dark(#178a4a,#3fcf7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Rajdhani,Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:24px 0 0;border-bottom:1px solid var(--line);background:var(--card)}
+.hd{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;padding-bottom:16px}
+header h1{font-size:clamp(32px,5vw,46px)}
+header p{margin:4px 0 0;color:var(--mute)}
+.games{display:flex;gap:4px}
+.games a{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;font:700 22px Rajdhani,sans-serif;text-decoration:none;color:var(--mute);border-bottom:3px solid transparent}
+.games a[aria-current=page]{color:var(--ink);border-color:var(--g)}
+.games a[data-g=cs2]{--g:var(--cs)}.games a[data-g=dota]{--g:var(--dota)}.games a[data-g=watch]{--g:var(--acc)}.games{overflow-x:auto}.games a{flex:none}#wc{font:600 13px Inter,sans-serif;color:var(--mute)}
+.games i{width:10px;height:10px;border-radius:50%;background:var(--g)}
+</style>
+<header>
+  <div class="wrap">
+    <div class="hd">
+      <div>
+        <h1>SkinTop</h1>
+        <p>Все скины CS2 и Dota 2 с ценами топ-5 маркетов, от самых дорогих до дешёвых.</p>
+      </div>
+    </div>
+    <nav class="games" aria-label="Игра">
+      <a href="#cs2" data-g="cs2" aria-current="page"><i></i>CS2</a>
+      <a href="#dota" data-g="dota"><i></i>Dota 2</a>
+      <a href="#watch" data-g="watch"><i></i>★ Избранное <span id="wc"></span></a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.note{margin:16px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--mute)}
+.note b{color:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 8px;align-items:center}
+.ctl input,.ctl select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.ctl input{flex:1 1 240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:8px}
+.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:14px;color:var(--mute);padding:4px 0 10px}
+.chips.sm{flex-wrap:nowrap;overflow-x:auto;padding-bottom:10px}.chips.sm button{flex:none;min-height:36px;font-size:13px}
+</style>
+<div class="wrap">
+  <div class="note" id="note">Загружаю каталог…</div>
+  <div class="ctl">
+    <input id="q" type="search" placeholder="Поиск: керамбит, Hedge Maze, Demon Eater…" aria-label="Поиск">
+    <select id="view" aria-label="Вид">
+      <option value="skins">По скинам, цена «от»</option>
+      <option value="lots">Все лоты по отдельности</option>
+    </select>
+    <select id="sort" aria-label="Сортировка">
+      <option value="price">Дороже сначала</option>
+      <option value="cheap">Дешевле сначала</option>
+      <option value="rar">По редкости</option>
+      <option value="name">По названию</option>
+    </select>
+    <select id="f1" aria-label="Фильтр"></select>
+    <select id="f2" aria-label="Фильтр"></select>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Тип"></div>
+  <div class="chips sm" id="wchips" role="group" aria-label="Модель" hidden></div>
+  <div class="count" id="count"></div>
+</div>
+
+<style>
+.list{display:grid;gap:6px;padding-bottom:16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--r);border-radius:10px;padding:10px 14px}
+.nm{font-weight:600;line-height:1.3}
+.sub{font-size:13px;color:var(--mute)}
+.best{font:700 24px/1 Rajdhani,sans-serif;text-align:right;white-space:nowrap}
+.best small{display:block;font:500 12px Inter,sans-serif;color:var(--mute);margin-top:2px}
+.row.t{grid-template-columns:64px minmax(0,1fr) auto}
+.th{width:64px;height:48px;border-radius:6px;background-color:var(--bg);background-repeat:no-repeat}
+.mk{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.mk span{font-size:12px;padding:4px 6px;border-radius:6px;background:var(--bg);display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.mk span em{font-style:normal;color:var(--mute)}
+.mk span.lo{outline:1.5px solid var(--best)}.mk span.lo b{color:var(--best)}
+@media(max-width:600px){.mk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.more{display:block;margin:0 auto 32px;min-height:48px;padding:0 28px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.empty{padding:40px 16px;text-align:center;color:var(--mute)}
+.list.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+.list.grid .empty{grid-column:1/-1}
+.tile{cursor:pointer;background:var(--card);border:1px solid var(--line);border-bottom:3px solid var(--r);border-radius:12px;padding:12px;display:grid;gap:6px;justify-items:center;text-align:center;transition:border-color .15s}
+.tile:hover{border-color:var(--acc);border-bottom-color:var(--r)}
+.tile .tw{font-size:12px;color:var(--mute)}
+.tile .tn{font-weight:600;line-height:1.25;font-size:14px}
+.tile .tp{font:700 22px/1 Rajdhani,sans-serif}.tile .tp small{font:500 12px Inter,sans-serif;color:var(--mute)}
+.tile .warn{color:#c77700;font-weight:600}.warnbox{margin:0;border-color:#e4ae39;color:var(--ink)}
+.tile .ti{width:144px;height:108px;background-repeat:no-repeat}
+.gt{width:100%;border-collapse:collapse;font-size:14px}
+.gt th,.gt td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.gt th:first-child,.gt td:first-child{text-align:left}
+.gt th{font-size:12px;color:var(--mute);font-weight:600}
+.gt tbody tr{cursor:pointer}.gt tbody tr:hover{background:var(--bg)}
+.gt td.lo{color:var(--best);font-weight:700}
+.row{cursor:pointer;transition:border-color .15s}.row:hover{border-color:var(--acc);border-left-color:var(--r)}
+.row.hit{box-shadow:0 0 0 2px var(--best)}
+.bx{display:flex;align-items:center;gap:10px}
+.st{width:44px;height:44px;border:0;border-radius:10px;background:none;font-size:22px;color:var(--mute);flex:none}
+.st[aria-pressed=true]{color:#e4ae39}
+.tg{font-size:12px;font-weight:600}.tg.ok{color:var(--best)}
+</style>
+<div class="wrap">
+  <div class="list" id="list"></div>
+  <button class="more" id="more" hidden>Показать ещё</button>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.6);display:none;align-items:center;justify-content:center;padding:12px;z-index:20}
+.ov.open{display:flex}
+.dlg{background:var(--card);border:1px solid var(--line);border-radius:16px;width:min(760px,100%);max-height:94vh;overflow:auto;padding:20px;display:grid;gap:16px}
+.dtop{display:flex;gap:16px;align-items:start}
+.dth{width:144px;height:108px;flex:none;border-radius:10px;background-color:var(--bg);background-repeat:no-repeat}
+.dlg h2{font-size:28px}
+.dbest{font:700 36px/1 Rajdhani,sans-serif}
+.mkt{display:grid;gap:6px}
+.mkt div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--bg)}
+.mkt div.lo{outline:1.5px solid var(--best)}
+.mkt a{color:var(--acc);font-weight:600;text-decoration:none;font-size:14px;min-height:32px;display:flex;align-items:center}
+.wbox{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wbox input{min-height:44px;width:160px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.chart{width:100%;height:200px;display:block}
+.x{margin-left:auto;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);flex:none}
+@media(max-width:600px){.dth{width:96px;height:72px}.dlg h2{font-size:22px}}
+</style>
+<div class="ov" id="gov" role="dialog" aria-modal="true" aria-labelledby="gName">
+  <div class="dlg">
+    <div class="dtop"><div class="dth" id="gTh"></div><div style="flex:1"><div class="sub" id="gWp"></div><h2 id="gName"></h2><div class="dbest" id="gFrom" style="margin-top:10px"></div></div><button class="x" id="gX" aria-label="Закрыть">✕</button></div>
+    <div class="note warnbox" id="gWarn" hidden></div>
+    <div class="sub">Цены по износу на каждом маркете. Зелёным отмечена самая низкая в строке. Нажми на строку, чтобы открыть график и поставить цель.</div>
+    <div class="scroll"><table class="gt" id="gT"></table></div>
+  </div>
+</div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dName">
+  <div class="dlg">
+    <div class="dtop"><div class="dth" id="dTh"></div><div style="flex:1"><h2 id="dName"></h2><div class="sub" id="dSub"></div><div class="dbest" id="dBest" style="margin-top:10px"></div></div><button class="x" id="dX" aria-label="Закрыть">✕</button></div>
+    <div class="wbox"><button class="btn" id="dStar"></button><input id="dTarget" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Цель, $" aria-label="Целевая цена"><button class="btn pri" id="dSetT">Сохранить цель</button><span class="tg" id="dTg"></span></div>
+    <div><div class="sub" style="margin-bottom:6px">Цены на маркетах. Ссылка открывает поиск этого предмета на маркете.</div><div class="mkt" id="dMk"></div></div>
+    <div><div class="sub" id="dHl">История цены</div><svg class="chart" id="dCh"></svg></div>
+  </div>
+</div>
+
+<style>
+footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--mute);font-size:13px}
+footer p{margin:0 0 6px;max-width:80ch}
+</style>
+<footer>
+  <div class="wrap">
+    <p>Список предметов: CSGO-API (ByMykel) и игровые файлы Dota 2 (d2vpkr). Маркеты CS2: Skinport, DMarket, CSFloat, LIS-SKINS, Waxpeer. Маркеты Dota 2: DMarket, Market.Dota2, LIS-SKINS, Skinport, Waxpeer. В каждой ячейке самое дешёвое предложение на маркете в долларах.</p>
+    <p>Цены, которые в 3 раза выше справочной цены предмета, отброшены как тролль-лоты. У фаз Doppler цена чаще всего есть только в строке «любая фаза»: большинство маркетов фазы не различают.</p>
+    <p>Цены обновляются автоматически каждые 6 часов.</p>
+  </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MKS={cs2:['Skinport','DMarket','CSFloat','LIS-SKINS','Waxpeer'],dota:['DMarket','Market.Dota2','LIS-SKINS','Skinport','Waxpeer']};
+const LINK={
+  Skinport:(g,q)=>'https://skinport.com/market?search='+q,
+  DMarket:(g,q)=>'https://dmarket.com/ingame-items/item-list/'+(g==='cs2'?'csgo':'dota2')+'-skins?title='+q,
+  CSFloat:(g,q)=>'https://csfloat.com/search?market_hash_name='+q,
+  'Market.Dota2':(g,q)=>'https://market.dota2.net/en/?search='+q,
+  'LIS-SKINS':(g,q)=>'https://lis-skins.com/market/'+(g==='cs2'?'csgo':'dota2')+'/?query='+q,
+  Waxpeer:(g,q)=>'https://waxpeer.com/?game='+(g==='cs2'?'csgo':'dota2')+'&search='+q};
+const money=n=>n==null?'—':'$'+(n>=1000?Math.round(n).toLocaleString('en-US'):n.toFixed(2));
+const WEARN=['Factory New','Minimal Wear','Field-Tested','Well-Worn','Battle-Scarred'];
+const CSR={7:['Contraband','#e4ae39'],6:['Covert','#eb4b4b'],5:['Classified','#d32ce6'],4:['Restricted','#8847ff'],3:['Mil-Spec','#4b69ff'],2:['Industrial','#5e98d9'],1:['Consumer','#b0c3d9'],0:['','#888']};
+const DR={arcana:[8,'Arcana','#ade55c'],immortal:[7,'Immortal','#e4ae39'],legendary:[6,'Legendary','#d32ce6'],ancient:[6,'Ancient','#eb4b4b'],mythical:[5,'Mythical','#8847ff'],rare:[4,'Rare','#4b69ff'],uncommon:[3,'Uncommon','#5e98d9'],seasonal:[3,'Seasonal','#c9b52f']};
+const CSCAT=[['all','Все'],['knife','Ножи'],['gloves','Перчатки'],['rifle','Винтовки'],['pistol','Пистолеты'],['smg','ПП'],['heavy','Тяжёлое']];
+const DTYPE=[['all','Все'],['hero','Вещи героев'],['bundle','Сеты'],['courier','Курьеры'],['ward','Варды'],['loading_screen','Загрузочные экраны'],['other','Остальное']];
+const MIN={cs2:10,dota:1};
+let IMG=null,DIMG=null,HIST=null,histP=null,db=null,W={},data={cs2:null,dota:null},prices={cs2:{},dota:{}},updated=null,game='cs2',cat='all',shown=200,list=[],cur=null,wp='all',groups=[];
+
+const key=x=>x.id||x.n;
+const wk=x=>x.g+'|'+key(x);
+const best=p=>{if(!p)return null;let m=null,i=-1;p.forEach((v,k)=>{if(v!=null&&(m==null||v<m)){m=v;i=k}});return m==null?null:[m,i]};
+const bp=x=>{const b=best(prices[x.g][key(x)]);return b?b[0]:null};
+const hasPrices=g=>Object.keys(prices[g]).length>0;
+const hit=x=>{const w=W[wk(x)],b=bp(x);return !!(w&&w.target!=null&&b!=null&&b<=w.target)};
+const hid=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return 'w'+h.toString(36)+s.length.toString(36)};
+
+function rows(){
+  if(game==='watch'){
+    const r=[...(data.cs2||[]),...(data.dota||[])].filter(x=>W[wk(x)]);
+    const q=$('q').value.trim().toLowerCase();
+    return r.filter(x=>!q||x.s.includes(q)).sort((a,b)=>(hit(b)-hit(a))||((bp(b)??0)-(bp(a)??0)));
+  }
+  const g=game,d=data[g];if(!d)return [];
+  const q=$('q').value.trim().toLowerCase(),f1=$('f1').value,f2=$('f2').value,hp=hasPrices(g);
+  if(g==='cs2'&&$('view').value==='skins')return skinRows(q,f1,f2,hp);
+  let r=d.filter(x=>{
+    if(q&&!x.s.includes(q))return false;
+    if(g==='cs2'){
+      if(cat!=='all'&&x.c!==cat)return false;
+      if(wp!=='all'&&x.wp!==wp)return false;
+      if(f1!=='all'&&x.w!==+f1)return false;
+      if(f2==='st'&&x.f!==1)return false;if(f2==='sv'&&x.f!==2)return false;if(f2==='no'&&x.f!==0)return false;
+    }else{
+      if(cat!=='all'&&x.t!==cat)return false;
+      if(f1!=='all'&&x.h!==f1)return false;
+      if(f2!=='all'&&x.r!==f2)return false;
+    }
+    if(hp){const b=bp(x);if(b==null||b<MIN[g])return false}
+    return true});
+  const s=$('sort').value;
+  if((s==='price'||s==='cheap')&&hp){const k=s==='price'?-1:1;r.sort((a,b)=>k*((bp(a)??0)-(bp(b)??0)))}
+  else if(s==='name')r.sort((a,b)=>(a.d||a.n).localeCompare(b.d||b.n));
+  else r.sort((a,b)=>b.k-a.k||(a.d||a.n).localeCompare(b.d||b.n));
+  return r;
+}
+
+const color=x=>x.g==='cs2'?(x.c==='knife'||x.c==='gloves'?'#e4ae39':CSR[x.r][1]):(DR[x.r]||DR.rare)[2];
+const subOf=x=>x.g==='cs2'
+  ?[x.wp,x.w>=0?WEARN[x.w]:'',x.f===1?'StatTrak™':x.f===2?'Souvenir':'',x.c==='gloves'?'Extraordinary':CSR[x.r][0]].filter(Boolean).join(' · ')
+  :[x.h||'Общее',(DR[x.r]||DR.rare)[1],x.tl].filter(Boolean).join(' · ');
+function sprite(x,w){
+  const M=x.g==='cs2'?IMG:DIMG,pre=x.g==='cs2'?'s':'d';
+  if(!M||x.im==null||x.im<0)return '';
+  const k=x.im%M.per,sx=w/M.w;
+  return `background-image:url(img/${pre}${Math.floor(x.im/M.per)}.webp);background-size:${M.w*M.cols*sx}px auto;background-position:-${(k%M.cols)*w}px -${Math.floor(k/M.cols)*M.h*sx}px`;
+}
+
+function card(x,i){
+  if(x.items)return tile(x,i);
+  const MK=MKS[x.g],p=prices[x.g][key(x)],b=best(p),w=W[wk(x)],sp=sprite(x,64);
+  const tg=w&&w.target!=null?`<span class="tg ${hit(x)?'ok':''}">${hit(x)?'✓ ниже цели':'цель'} ${money(w.target)}</span>`:'';
+  return `<div class="row${sp?' t':''}${hit(x)?' hit':''}" style="--r:${color(x)}" data-i="${i}">${sp?`<div class="th" style="${sp}"></div>`:''}<div><div class="nm">${esc(x.d||x.n)}</div><div class="sub">${esc(subOf(x))}${game==='watch'?' · '+(x.g==='cs2'?'CS2':'Dota 2'):''} ${tg}</div></div>
+    <div class="bx"><div class="best">${b?money(b[0]):'—'}<small>${b?esc(MK[b[1]]):'нет цены'}</small></div><button class="st" data-s="${i}" aria-pressed="${!!w}" aria-label="В избранное">${w?'★':'☆'}</button></div>
+    <div class="mk">${MK.map((m,j)=>`<span class="${b&&b[1]===j?'lo':''}"><em>${m}</em><b>${money(p?p[j]:null)}</b></span>`).join('')}</div></div>`;
+}
+
+function draw(reset){
+  if(reset){shown=200;list=rows()}
+  const sk=game==='cs2'&&$('view').value==='skins';$('list').classList.toggle('grid',sk);
+  const empty=game==='watch'?'Здесь пусто. Нажми ☆ у любого скина, и он появится в избранном.':'Ничего не нашлось.';
+  $('list').innerHTML=list.length?list.slice(0,shown).map(card).join(''):`<div class="empty">${empty}</div>`;
+  $('more').hidden=shown>=list.length;$('more').textContent='Показать ещё (показано '+Math.min(shown,list.length).toLocaleString('ru-RU')+' из '+list.length.toLocaleString('ru-RU')+')';
+  $('count').textContent=game==='watch'?list.length+' в избранном, '+list.filter(hit).length+' дошли до цели':list.length.toLocaleString('ru-RU')+' '+(sk?'скинов (все износы вместе)':game==='cs2'?'лотов':'предметов')+(hasPrices(game)?' от $'+MIN[game]:'');
+  const n=Object.keys(W).length;$('wc').textContent=n?n:'';
+}
+
+function setupGame(){
+  game=location.hash==='#dota'?'dota':location.hash==='#watch'?'watch':'cs2';cat='all';
+  document.querySelectorAll('.games a').forEach(a=>a.setAttribute('aria-current',a.dataset.g===game?'page':'false'));
+  const w=game==='watch';
+  ['sort','f1','f2','chips'].forEach(id=>$(id).hidden=w);
+  $('view').hidden=game!=='cs2';wp='all';wchips();
+  if(!w){
+    const C=game==='cs2'?CSCAT:DTYPE;
+    $('chips').innerHTML=C.map(([k,l])=>`<button data-c="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('');
+    if(game==='cs2'){
+      $('f1').innerHTML='<option value="all">Любой износ</option>'+WEARN.map((v,i)=>`<option value="${i}">${v}</option>`).join('');
+      $('f2').innerHTML='<option value="all">Все версии</option><option value="no">Только обычные</option><option value="st">Только StatTrak™</option><option value="sv">Только Souvenir</option>';
+    }else{
+      const heroes=data.dota?[...new Set(data.dota.map(x=>x.h).filter(Boolean))].sort():[];
+      $('f1').innerHTML='<option value="all">Любой герой</option>'+heroes.map(h=>`<option>${esc(h)}</option>`).join('');
+      $('f2').innerHTML='<option value="all">Любая редкость</option>'+Object.entries(DR).map(([k,v])=>`<option value="${k}">${v[1]}</option>`).join('');
+    }
+  }
+  $('q').placeholder=game==='cs2'?'Поиск: керамбит, Hedge Maze, Ruby…':game==='dota'?'Поиск: Demon Eater, Rubick, курьер…':'Поиск в избранном';
+  note();draw(true);
+}
+
+function note(){
+  const n=$('note');
+  const when=updated?new Date(updated).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'—';
+  if(game==='watch'){n.innerHTML='Твои скины со звёздочкой. Задай цель в карточке скина, и строка подсветится зелёным, когда цена опустится до неё. Цены обновлены <b>'+esc(when)+'</b>.'+(db?'':' Избранное хранится только в этом браузере.');return}
+  if(!data[game]){n.textContent='Загружаю каталог…';return}
+  if(hasPrices(game))n.innerHTML='Цены обновлены <b>'+esc(when)+'</b>. Показаны предметы от $'+MIN[game]+', самые дорогие сверху. Нажми на скин, чтобы открыть карточку с графиком.';
+  else n.innerHTML='<b>Цены маркетов ещё не подключены.</b> Сейчас список отсортирован по редкости.';
+}
+
+// ---------- вид «по скинам» ----------
+let curG=null;
+const VER=['','StatTrak™','Souvenir'];
+function buildGroups(){
+  const m=new Map();
+  data.cs2.forEach(x=>{
+    let b=x.n.replace('★ ','').replace('StatTrak™ ','').replace('Souvenir ','');
+    if(x.w>=0)b=b.replace(/ \([^()]*\)$/,'');
+    const [wpn,fin]=b.split(' | ');
+    const any=x.d.endsWith('любая фаза');
+    const label=(fin||'Vanilla')+(x.ph?' ('+x.ph+')':any?' (любая фаза)':'');
+    const gid=wpn+'|'+label;
+    let G=m.get(gid);
+    if(!G){G={g:'cs2',gid,wp:wpn,label,c:x.c,r:x.r,im:x.im,ph:x.ph,items:[],s:(wpn+' '+label).toLowerCase(),k:x.k};m.set(gid,G)}
+    G.items.push(x);if(x.k>G.k)G.k=x.k;
+  });
+  groups=[...m.values()];
+}
+function gSrc(G){const s=new Set();for(const x of G.items){const p=prices.cs2[key(x)];if(p)p.forEach((v,j)=>{if(v!=null)s.add(j)})}return s.size}
+function gFrom(G,f1,f2){
+  let mn=null;
+  for(const x of G.items){
+    if(f1!=null&&f1!=='all'&&x.w!==+f1)continue;
+    if(f2==='st'&&x.f!==1||f2==='sv'&&x.f!==2||f2==='no'&&x.f!==0)continue;
+    const b=bp(x);if(b!=null&&(mn==null||b<mn))mn=b;
+  }
+  return mn;
+}
+function skinRows(q,f1,f2,hp){
+  let r=groups.filter(G=>(cat==='all'||G.c===cat)&&(wp==='all'||G.wp===wp)&&(!q||G.s.includes(q)));
+  r.forEach(G=>G.from=gFrom(G,f1,f2));
+  if(hp)r=r.filter(G=>G.from!=null);
+  const s=$('sort').value;
+  if((s==='price'||s==='cheap')&&hp){const k=s==='price'?-1:1;r.sort((a,b)=>k*(a.from-b.from))}
+  else if(s==='name')r.sort((a,b)=>(a.wp+a.label).localeCompare(b.wp+b.label));
+  else r.sort((a,b)=>b.k-a.k||a.label.localeCompare(b.label));
+  return r;
+}
+function tile(G,i){
+  const sp=sprite(G,144),col=G.c==='knife'||G.c==='gloves'?'#e4ae39':CSR[G.r][1];
+  return `<div class="tile" style="--r:${col}" data-i="${i}">${sp?`<div class="ti" style="${sp}"></div>`:''}<div class="tw">${G.c==='knife'||G.c==='gloves'?'★ ':''}${esc(G.wp)}</div><div class="tn">${esc(G.label)}</div><div class="tp"><small>от </small>${money(G.from)}</div>${G.from!=null&&gSrc(G)<3?`<div class="tw warn">цены только с ${gSrc(G)} ${gSrc(G)===1?'маркета':'маркетов'}</div>`:''}</div>`;
+}
+function wchips(){
+  const show=game==='cs2'&&cat!=='all'&&data.cs2;
+  $('wchips').hidden=!show;if(!show)return;
+  const ws=[...new Set(data.cs2.filter(x=>x.c===cat).map(x=>x.wp))].sort();
+  $('wchips').innerHTML=['all',...ws].map(w=>`<button data-w="${esc(w)}" aria-pressed="${w===wp}">${w==='all'?'Все':esc(w)}</button>`).join('');
+}
+function openG(G){
+  curG=G;const MK=MKS.cs2,sp=sprite(G,144);
+  $('gTh').style.cssText=sp;$('gTh').hidden=!sp;
+  $('gWp').textContent=(G.c==='knife'||G.c==='gloves'?'★ ':'')+G.wp;$('gName').textContent=G.label;
+  const f=gFrom(G);$('gFrom').textContent=f!=null?'от '+money(f):'нет цены';
+  const ns=gSrc(G);$('gWarn').hidden=!(f!=null&&ns<3);
+  $('gWarn').textContent=G.ph?'Цены этой фазы есть только у '+ns+' из 5 маркетов: остальные фазы Doppler не различают. На CSFloat и других площадках может быть дешевле, проверь по ссылкам в карточке износа.':'Цены есть только у '+ns+' из 5 маркетов, на других площадках может быть дешевле.';
+  const its=G.items.map((x,k)=>({x,k})).sort((a,b)=>(a.x.w<0?-1:a.x.w)-(b.x.w<0?-1:b.x.w)||a.x.f-b.x.f);
+  $('gT').innerHTML=`<thead><tr><th>Износ</th>${MK.map(m=>`<th>${m}</th>`).join('')}<th>Лучшая</th></tr></thead><tbody>`+its.map(({x,k})=>{
+    const p=prices.cs2[key(x)],b=best(p);
+    return `<tr data-k="${k}"><td>${x.w>=0?WEARN[x.w]:'Без износа'}${x.f?' · '+VER[x.f]:''}${W[wk(x)]?' ★':''}</td>${MK.map((m,j)=>`<td class="${b&&b[1]===j?'lo':''}">${money(p?p[j]:null)}</td>`).join('')}<td><b>${b?money(b[0]):'—'}</b></td></tr>`}).join('')+'</tbody>';
+  $('gov').classList.add('open');
+}
+function closeG(){curG=null;$('gov').classList.remove('open')}
+
+// ---------- избранное ----------
+const LS='skintop.watch.v1';
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(W))}catch(e){}}
+async function setWatch(x,val){
+  const k=wk(x),id=hid(k);
+  if(val===null){delete W[k]}else{W[k]={id,g:x.g,key:key(x),target:val.target??null,added:W[k]?.added||Date.now()}}
+  draw(false);if(cur===x)fill();
+  if(db){try{val===null?await db.doc('watch/'+id).delete():await db.doc('watch/'+id).set({g:x.g,key:key(x),target:W[k].target,added:W[k].added})}catch(e){$('note').textContent='Не удалось сохранить избранное: '+e.message}}
+  else saveLocal();
+}
+
+// ---------- карточка ----------
+async function loadHist(){
+  if(HIST)return HIST;
+  if(!histP)histP=fetch('hist.json').then(r=>r.ok?r.json():null).catch(()=>null);
+  HIST=await histP;return HIST;
+}
+function chart(x){
+  const svg=$('dCh'),w=svg.clientWidth||600,h=svg.clientHeight||200,pad={l:60,r:12,t:12,b:24};
+  const H=HIST,row=H&&H[x.g]&&H[x.g][key(x)];
+  if(!row){svg.innerHTML=`<text x="${w/2}" y="${h/2}" text-anchor="middle" fill="var(--mute)" font-size="14">${H?'Истории пока нет':'Загружаю историю…'}</text>`;return}
+  const pts=row.map((v,i)=>[i,v]).filter(p=>p[1]!=null);
+  $('dHl').textContent='История лучшей цены, '+pts.length+' '+(pts.length===1?'день':'дн.')+(pts.length<2?'. График появится после следующих обновлений цен.':'');
+  const tgt=W[wk(x)]?.target;const vals=pts.map(p=>p[1]);if(tgt!=null)vals.push(tgt);
+  let mn=Math.min(...vals),mx=Math.max(...vals);if(mn===mx){mn*=.95;mx*=1.05}if(mn===mx)mx=mn+1;
+  const n=row.length,X=i=>pad.l+(n<2?(w-pad.l-pad.r)/2:i/(n-1)*(w-pad.l-pad.r)),Y=v=>pad.t+(1-(v-mn)/(mx-mn))*(h-pad.t-pad.b);
+  let g='';
+  for(let k=0;k<=3;k++){const v=mn+(mx-mn)*k/3,y=Y(v);g+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pad.l-8}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--mute)">${money(v)}</text>`}
+  if(tgt!=null){const y=Y(tgt);g+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${y}" y2="${y}" stroke="var(--best)" stroke-dasharray="6 5"/><text x="${w-pad.r}" y="${y-6}" text-anchor="end" font-size="12" fill="var(--best)">цель</text>`}
+  g+=`<polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+  g+=pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="var(--acc)"><title>${esc(H.dates[p[0]])}: ${money(p[1])}</title></circle>`).join('');
+  g+=`<text x="${pad.l}" y="${h-6}" font-size="12" fill="var(--mute)">${esc(H.dates[0]||'')}</text><text x="${w-pad.r}" y="${h-6}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(H.dates[n-1]||'')}</text>`;
+  svg.innerHTML=g;
+}
+function fill(){
+  const x=cur;if(!x)return;
+  const MK=MKS[x.g],p=prices[x.g][key(x)],b=best(p),w=W[wk(x)],sp=sprite(x,144);
+  $('dTh').style.cssText=sp;$('dTh').hidden=!sp;
+  $('dName').textContent=x.d||x.n;$('dSub').textContent=subOf(x)+' · '+(x.g==='cs2'?'CS2':'Dota 2');
+  $('dBest').textContent=b?money(b[0])+' на '+MK[b[1]]:'нет цены';
+  $('dStar').textContent=w?'★ В избранном':'☆ В избранное';$('dStar').setAttribute('aria-pressed',!!w);
+  $('dTg').textContent=w&&w.target!=null?(hit(x)?'✓ цена ниже цели '+money(w.target):'цель '+money(w.target)+(b?', осталось '+money(b[0]-w.target):'')):'';
+  $('dTg').className='tg'+(hit(x)?' ok':'');
+  const q=encodeURIComponent(x.n);
+  $('dMk').innerHTML=MK.map((m,j)=>`<div class="${b&&b[1]===j?'lo':''}"><span>${m}</span><b>${money(p?p[j]:null)}</b><a href="${LINK[m](x.g,q)}" target="_blank" rel="noopener">Открыть ↗</a></div>`).join('');
+  chart(x);
+}
+async function openD(x){cur=x;$('ov').classList.add('open');$('dTarget').value=W[wk(x)]?.target??'';fill();await loadHist();if(cur===x)chart(x)}
+function closeD(){cur=null;$('ov').classList.remove('open')}
+
+// ---------- события ----------
+$('list').addEventListener('click',e=>{
+  const s=e.target.closest('[data-s]');
+  if(s){e.stopPropagation();const x=list[+s.dataset.s];setWatch(x,W[wk(x)]?null:{target:null});return}
+  const tl=e.target.closest('.tile');if(tl){openG(list[+tl.dataset.i]);return}
+  const r=e.target.closest('.row');if(r)openD(list[+r.dataset.i]);
+});
+$('dX').addEventListener('click',closeD);
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeD()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(cur)closeD();else if(curG)closeG()}});
+$('dStar').addEventListener('click',()=>{const x=cur;setWatch(x,W[wk(x)]?null:{target:null})});
+$('dSetT').addEventListener('click',()=>{const x=cur,v=parseFloat(String($('dTarget').value).replace(',','.'));setWatch(x,{target:isNaN(v)||v<=0?null:Math.round(v*100)/100})});
+$('dTarget').addEventListener('keydown',e=>{if(e.key==='Enter')$('dSetT').click()});
+new ResizeObserver(()=>{if(cur)chart(cur)}).observe($('dCh'));
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;wp='all';$('chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));wchips();draw(true)});
+$('wchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wp=b.dataset.w;$('wchips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw(true)});
+$('gX').addEventListener('click',closeG);
+$('gov').addEventListener('click',e=>{if(e.target===$('gov'))closeG()});
+$('gT').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(!r||!curG)return;const x=curG.items[+r.dataset.k];closeG();openD(x)});
+let t;$('q').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>draw(true),150)});
+['sort','f1','f2','view'].forEach(id=>$(id).addEventListener('change',()=>draw(true)));
+$('more').addEventListener('click',()=>{shown+=200;draw(false)});
+addEventListener('hashchange',setupGame);
+addEventListener('claude:export',e=>e.detail.setRows('#list',list.map(x=>{const MK=MKS[x.g],p=prices[x.g][key(x)]||[],b=best(p);const o={'Предмет':x.d||x.n,'Лучшая цена':b?money(b[0]):'—'};MK.forEach((m,i)=>o[m]=money(p[i]??null));return o})));
+
+async function load(url,label){
+  const r=await fetch(url);if(!r.ok)throw new Error(url);
+  const reader=r.body.getReader();let got=0,chunks=[];
+  for(;;){const{done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;if(!data.cs2)$('note').textContent='Загружаю '+label+'… '+(got/1048576).toFixed(1)+' МБ'}
+  return JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
+}
+(async()=>{
+  try{W=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){W={}}
+  setupGame();
+  try{
+    try{const r=await fetch('img/meta.json');if(r.ok)IMG=await r.json()}catch(e){}
+    try{const r=await fetch('img/dmeta.json');if(r.ok)DIMG=await r.json()}catch(e){}
+    const pz=await load('prices.json','цены');prices.cs2=pz.cs2||{};prices.dota=pz.dota||{};updated=pz.updated;
+    const cs=await load('cs2.json','скины CS2');
+    const GEM=['Ruby','Sapphire','Black Pearl','Emerald'];
+    data.cs2=cs.map(([n,wp,c,r,w,f,ph,im])=>{const any=ph==='*';const d=any?n+' · любая фаза':ph?n.replace(/ \(/,' '+ph+' ('):n;return{g:'cs2',n,ph:any?'':ph||'',im:im??-1,d,id:ph&&!any?n+' | '+ph:n,wp,c,r,w,f,s:(d+' '+n).toLowerCase(),k:(c==='gloves'?200:c==='knife'?100:0)+r*10+(w<0?5:4-w)-(f?.5:0)+(GEM.includes(ph)?2:0)}});
+    buildGroups();
+    setupGame();
+    const dt=await load('dota.json','предметы Dota 2');
+    const tl={bundle:'Сет',courier:'Курьер',ward:'Вард',loading_screen:'Загрузочный экран',taunt:'Насмешка',announcer:'Комментатор',hud_skin:'Интерфейс',music:'Музыка',terrain:'Ландшафт',cursor_pack:'Курсоры',emblem:'Эмблема',weather:'Погода',pennant:'Вымпел'};
+    data.dota=dt.map(([n,h,r,sl,im])=>{const tt=['bundle','courier','ward','loading_screen'].includes(sl)?sl:(h?'hero':'other');return{g:'dota',n,h,r,im:im??-1,t:tt,tl:tl[sl]||'',s:(n+' '+h).toLowerCase(),k:(DR[r]?.[0]||0)*10+(sl==='bundle'?2:0)}});
+    setupGame();
+  }catch(e){$('note').textContent='Не удалось загрузить каталог: '+e.message}
+  // облачное избранное: видно на всех устройствах
+  try{db=window.claude?.use?await window.claude.use('db'):null}catch(e){db=null}
+  if(db){
+    let local=W;
+    db.collection('watch').onSnapshot(snap=>{
+      const n={};snap.docs.forEach(d=>{const v=d.data();if(v&&v.g&&v.key)n[v.g+'|'+v.key]={id:d.id,...v}});
+      // перенос того, что успели отметить до подключения облака
+      if(!snap.metadata?.fromCache)for(const[k,v]of Object.entries(local)){if(!n[k]){n[k]=v;db.doc('watch/'+v.id).set({g:v.g,key:v.key,target:v.target??null,added:v.added||Date.now()}).catch(()=>{})}}
+      if(!snap.metadata?.fromCache)local={};
+      W=n;draw(false);note();if(cur)fill();
+    },()=>{db=null;note()});
+  }else note();
+})();
+}
+</script>
+</body>
+</html>
