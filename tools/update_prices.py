@@ -12,7 +12,7 @@ SITE = pathlib.Path(__file__).resolve().parent.parent / "docs"
 CACHE = pathlib.Path(__file__).resolve().parent.parent / "cache"
 CACHE.mkdir(exist_ok=True)
 UA = {"User-Agent": "SkinTop/1.0", "Accept": "application/json", "Accept-Encoding": "br, gzip"}
-MIN = {"cs2": 10.0, "dota": 1.0}
+MIN = {"cs2": 1.0, "dota": 1.0}
 ORDER = {"cs2": ["skinport", "dmarket", "csfloat", "lis", "waxpeer"],
          "dota": ["dmarket", "marketcsgo", "lis", "skinport", "waxpeer"]}
 NAME_KEYS = ("market_hash_name", "MarketHashName", "marketHashName", "name", "title", "Title", "full_name")
@@ -290,7 +290,7 @@ def main():
     out = {"updated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
            "markets": ORDER, "report": report, **prices}
     (SITE / "prices.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
-    print(f"готово: CS2 {len(prices['cs2'])} цен от $10, Dota {len(prices['dota'])} цен от $1, в Доту добавлено {added}")
+    print(f"готово: CS2 {len(prices['cs2'])} цен от ${MIN['cs2']:.0f}, Dota {len(prices['dota'])} цен от $1, в Доту добавлено {added}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,36 @@
+name: Обновление цен
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # каждые 6 часов
+  workflow_dispatch:          # кнопка "Run workflow" для запуска вручную
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests ijson brotli pillow
+      - name: Цены и история
+        run: |
+          cd tools
+          python update_prices.py
+          python update_history.py
+      - name: Сохранить
+        run: |
+          git config user.name "skintop-bot"
+          git config user.email "skintop-bot@users.noreply.github.com"
+          git add docs/prices.json docs/dota.json docs/hist.json
+          git diff --cached --quiet || git commit -m "Цены: $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push
