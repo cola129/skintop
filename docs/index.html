@@ -275,7 +275,7 @@ function draw(reset){
   const empty=game==='watch'?'Nothing here yet. Tap ☆ on any skin to add it to your watchlist.':'Nothing found.';
   $('list').innerHTML=list.length?list.slice(0,shown).map(card).join(''):`<div class="empty">${empty}</div>`;
   $('more').hidden=shown>=list.length;$('more').textContent='Show more ('+Math.min(shown,list.length).toLocaleString('en-US')+' of '+list.length.toLocaleString('en-US')+' shown)';
-  $('count').textContent=game==='watch'?list.length+' in watchlist, '+list.filter(hit).length+' at or below target':list.length.toLocaleString('en-US')+' '+(sk?'skins (all wears combined)':game==='cs2'?'listings':'items')+(hasPrices(game)?' from $'+MIN[game]:'');
+  $('count').textContent=game==='watch'?list.length+' in watchlist, '+list.filter(hit).length+' at or below target':list.length.toLocaleString('en-US')+' '+(sk?'skins ('+list.reduce((s,G)=>s+G.items.filter(x=>{const f1=$('f1').value,f2=$('f2').value,b=bp(x);if(f1!=='all'&&x.w!==+f1)return false;if(f2==='st'&&x.f!==1||f2==='sv'&&x.f!==2||f2==='no'&&x.f!==0)return false;return b!=null&&b>=MIN.cs2}).length,0).toLocaleString('en-US')+' listings)':game==='cs2'?'listings':'items')+(hasPrices(game)?' from $'+MIN[game]:'');
   const n=Object.keys(W).length;$('wc').textContent=n?n:'';
 }
 
