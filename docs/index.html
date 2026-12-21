@@ -219,17 +219,162 @@ const hasPrices=g=>Object.keys(prices[g]).length>0;
 const hit=x=>{const w=W[wk(x)],b=bp(x);return !!(w&&w.target!=null&&b!=null&&b<=w.target)};
 const hid=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return 'w'+h.toString(36)+s.length.toString(36)};
 
+// поиск по герою: английские сокращения и русские названия
+const HA=`Abaddon:aba,абаддон,абадон,аба
+Alchemist:alch,алхимик,алхим,алх
+Ancient Apparition:aa,apparition,аа,апарат,аппарат,апарейшн,древний призрак
+Anti-Mage:am,antimage,anti mage,ам,антимаг,анти маг
+Arc Warden:arc,zet,арк,арк варден,зет
+Axe:акс,акса
+Bane:бейн,бэйн
+Batrider:bat,бэт,бат,бэтрайдер,батрайдер,бетрайдер
+Beastmaster:bm,beast,бм,бистмастер,бист
+Bloodseeker:bs,blood,бс,блад,бладсикер,бладсикр
+Bounty Hunter:bh,bounty,бх,баунти,баунти хантер,баунтихантер
+Brewmaster:brew,panda,брю,брюмастер,панда
+Bristleback:bb,bristle,бб,бристл,бристлбек,бристлбэк
+Broodmother:brood,бруда,бруд,брудмазер,бродмазер,паучиха
+Centaur Warrunner:cent,centaur,кент,кентавр,цента
+Chaos Knight:ck,chaos,ck,чк,хаос,хаос найт
+Chen:чен
+Clinkz:clinkz,клинкз,клинкс,клинц
+Clockwerk:clock,cw,клок,клокверк,клоквер
+Crystal Maiden:cm,crystal,цм,см,цмка,кристал,кристалка,кристал мейден
+Dark Seer:ds,seer,дс,дарксир,дарк сир
+Dark Willow:willow,dw,виллоу,вилоу,уиллоу,дарк виллоу
+Dawnbreaker:dawn,db,даун,даунбрейкер,донбрейкер
+Dazzle:даззл,дазл
+Death Prophet:dp,дп,профетка,дез профет
+Disruptor:disr,дизраптор,дисраптор,дизрап
+Doom:дум
+Dragon Knight:dk,дк,драгон,драгон найт
+Drow Ranger:drow,traxex,дров,дроу,дровка,дров ренджер
+Earth Spirit:earth,kaolin,земляной,каолин,эрс спирит,ерс спирит
+Earthshaker:es,shaker,ес,эс,шейкер,шакер,ерсшейкер
+Elder Titan:et,titan,ет,титан,элдер титан
+Ember Spirit:ember,эмбер,эмбер спирит
+Enchantress:ench,энча,энч,энчантресс,энчантрес
+Enigma:энигма
+Faceless Void:void,fv,войд,фв,фейслес,фейслесс войд
+Grimstroke:grim,грим,гримстрок
+Gyrocopter:gyro,гиро,гирокоптер
+Hoodwink:hood,худвинк,белка
+Huskar:хускар,хуск,хаскар
+Invoker:invo,карл,инвокер,инвок
+Io:wisp,ио,висп,виспа
+Jakiro:thd,джакиро,жакиро,джак
+Juggernaut:jugg,jug,джагер,джаггер,джаггернаут,джагернаут,джага,джаг
+Keeper of the Light:kotl,keeper,котл,кипер,кипер оф зе лайт
+Kez:кез
+Kunkka:kunk,кунка,кунк,кунак
+Largo:ларго
+Legion Commander:lc,legion,лц,легион,легионка,легион коммандер
+Leshrac:lesh,леш,лешрак
+Lich:лич
+Lifestealer:ls,naix,лс,лайфстилер,гуль,наикс
+Lina:лина
+Lion:лион,лев
+Lone Druid:ld,druid,лд,друид,лон друид
+Luna:луна
+Lycan:ликан,ликантроп
+Magnus:mag,магнус,магнат,маг нус
+Marci:марси
+Mars:марс
+Medusa:dusa,медуза,дуза
+Meepo:мипо
+Mirana:potm,мирана,мира
+Monkey King:mk,monkey,мк,манки,манки кинг,обезьяна
+Morphling:morph,морф,морфлинг
+Muerta:муэрта,муерта
+Naga Siren:naga,нага,нага сирена
+Nature's Prophet:np,furion,natures prophet,нп,фурион,профет
+Necrophos:necro,necrolyte,некр,некрофос,некролит,некрос
+Night Stalker:ns,balanar,нс,найтсталкер,сталкер,баланар
+Nyx Assassin:nyx,никс,никс ассасин
+Ogre Magi:ogre,огр,огр маги
+Omniknight:omni,омни,омник,омнинайт
+Oracle:оракл
+Outworld Destroyer:od,outworld,од,аутворлд,ауторлд
+Pangolier:pango,панго,панголиер,панголин
+Phantom Assassin:pa,mortred,па,фантомка,мортред,фантом ассасин
+Phantom Lancer:pl,lancer,пл,лансер,фантом лансер
+Phoenix:феникс
+Primal Beast:primal,праймал,праймал бист
+Puck:пак
+Pudge:пудж,пуджик,мясник
+Pugna:пугна
+Queen of Pain:qop,akasha,квопа,куопа,квоп,акаша
+Razor:разор,рейзор
+Riki:рики
+Ringmaster:ring,рингмастер
+Rubick:рубик
+Sand King:sk,ск,сенд кинг,сэнд кинг,краб
+Shadow Demon:sd,сд,шадоу демон
+Shadow Fiend:sf,nevermore,сф,невер,шф,шадоу финд,шадоу фьенд
+Shadow Shaman:shaman,rhasta,шаман,раста
+Silencer:silencer,сайленсер,сайлер
+Skywrath Mage:sky,skywrath,скай,скайрат,скайрат маг
+Slardar:слардар
+Slark:сларк
+Snapfire:snap,снап,снапфаер,снепфаер,бабка
+Sniper:снайпер,снайп
+Spectre:spec,спектра,спектр
+Spirit Breaker:sb,bara,сб,бара,спирит брейкер
+Storm Spirit:storm,шторм,сторм
+Sven:свен
+Techies:течис,течи,текис,минер
+Templar Assassin:ta,lanaya,та,темпларка,ланая
+Terrorblade:tb,тб,террорблейд,терорблейд,террор
+Tidehunter:tide,тайд,тайдхантер
+Timbersaw:timber,тимбер,тимберсо
+Tinker:тинкер
+Tiny:тини,тайни
+Treant Protector:treant,трент,треант
+Troll Warlord:troll,тролль,троль,тролль варлорд
+Tusk:туск,таск
+Underlord:pitlord,андерлорд,питлорд
+Undying:андаинг,андайинг,зомби
+Ursa:урса
+Vengeful Spirit:vs,venge,вс,венга,венж
+Venomancer:veno,веномансер,веник,веном
+Viper:вайпер,випер
+Visage:визаж
+Void Spirit:void spirit,войд спирит,воид спирит
+Warlock:варлок
+Weaver:вивер,уивер
+Windranger:wr,windrunner,вр,винда,виндранер,виндрейнджер
+Winter Wyvern:ww,wyvern,вв,виверна,винтер виверн
+Witch Doctor:wd,вд,дохтур,доктор,витч доктор
+Wraith King:wk,skeleton king,вк,врейс кинг,скелет кинг,леорик
+Zeus:зевс`;
+const DRU={arcana:'аркана',immortal:'иммортал имморталка',legendary:'легендарный',ancient:'древний',mythical:'мифический',rare:'редкий',uncommon:'необычный',seasonal:'сезонный'};
+const HALIAS=new Map(),HRU=new Map();
+for(const line of HA.split('\n')){const[h,a]=line.split(':');const all=[h.toLowerCase(),h.toLowerCase().replace(/[-']/g,' ').replace(/\s+/g,' '),h.toLowerCase().replace(/[-' ]/g,''),...a.split(',')];
+  for(const x of all)if(x&&!HALIAS.has(x))HALIAS.set(x,h);HRU.set(h,a.split(',').filter(x=>/[а-яё]/.test(x)).join(' '))}
+// разбирает запрос: целое имя героя или сокращение становится фильтром по герою, остальное — поиск по названию
+function parseQ(q){
+  const tk=q.toLowerCase().replace(/ё/g,'е').split(/\s+/).filter(Boolean),words=[];let hero=null;
+  for(let i=0;i<tk.length;){let hit=0;
+    if(!hero)for(let n=Math.min(3,tk.length-i);n>=1;n--){const h=HALIAS.get(tk.slice(i,i+n).join(' '));if(h){hero=h;hit=n;break}}
+    if(hit)i+=hit;else words.push(tk[i++])}
+  return{hero,words}}
+function qMatch(x,Q){
+  if(Q.hero){if(x.g!=='dota')return false;if(x.h!==Q.hero&&!x.n.toLowerCase().includes(Q.hero.toLowerCase()))return false}
+  for(const w of Q.words)if(!x.s.includes(w))return false;
+  return true}
 function rows(){
   if(game==='watch'){
     const r=[...(data.cs2||[]),...(data.dota||[])].filter(x=>W[wk(x)]);
     const q=$('q').value.trim().toLowerCase();
-    return r.filter(x=>!q||x.s.includes(q)).sort((a,b)=>(hit(b)-hit(a))||((bp(b)??0)-(bp(a)??0)));
+    const Q=parseQ(q);
+    return r.filter(x=>!q||(x.g==='dota'?qMatch(x,Q):x.s.includes(q))).sort((a,b)=>(hit(b)-hit(a))||((bp(b)??0)-(bp(a)??0)));
   }
   const g=game,d=data[g];if(!d)return [];
   const q=$('q').value.trim().toLowerCase(),f1=$('f1').value,f2=$('f2').value,hp=hasPrices(g);
   if(g==='cs2'&&$('view').value==='skins')return skinRows(q,f1,f2,hp);
+  const Q=parseQ(q);
   let r=d.filter(x=>{
-    if(q&&!x.s.includes(q))return false;
+    if(q&&(g==='dota'?!qMatch(x,Q):!x.s.includes(q)))return false;
     if(g==='cs2'){
       if(cat!=='all'&&x.c!==cat)return false;
       if(wp!=='all'&&x.wp!==wp)return false;
@@ -276,6 +421,7 @@ function draw(reset){
   $('list').innerHTML=list.length?list.slice(0,shown).map(card).join(''):`<div class="empty">${empty}</div>`;
   $('more').hidden=shown>=list.length;$('more').textContent='Show more ('+Math.min(shown,list.length).toLocaleString('en-US')+' of '+list.length.toLocaleString('en-US')+' shown)';
   $('count').textContent=game==='watch'?list.length+' in watchlist, '+list.filter(hit).length+' at or below target':list.length.toLocaleString('en-US')+' '+(sk?'skins ('+list.reduce((s,G)=>s+G.items.filter(x=>{const f1=$('f1').value,f2=$('f2').value,b=bp(x);if(f1!=='all'&&x.w!==+f1)return false;if(f2==='st'&&x.f!==1||f2==='sv'&&x.f!==2||f2==='no'&&x.f!==0)return false;return b!=null&&b>=MIN.cs2}).length,0).toLocaleString('en-US')+' listings)':game==='cs2'?'listings':'items')+(hasPrices(game)?' from $'+MIN[game]:'');
+  if(game==='dota'||game==='watch'){const Q=parseQ($('q').value.trim());if(Q.hero)$('count').textContent+=' · hero: '+Q.hero}
   const n=Object.keys(W).length;$('wc').textContent=n?n:'';
 }
 
@@ -298,7 +444,7 @@ function setupGame(){
       $('f2').innerHTML='<option value="all">Any rarity</option>'+Object.entries(DR).map(([k,v])=>`<option value="${k}">${v[1]}</option>`).join('');
     }
   }
-  $('q').placeholder='Search for items...';
+  $('q').placeholder=game==='dota'?'Search items or heroes: tb, pa, Террорблейд…':'Search for items...';
   note();draw(true);
 }
 
@@ -490,7 +636,7 @@ async function load(url,label){
     setupGame();
     const dt=await load('dota.json','Dota 2 items');
     const tl={bundle:'Set',courier:'Courier',ward:'Ward',loading_screen:'Loading screen',taunt:'Taunt',announcer:'Announcer',hud_skin:'HUD',music:'Music',terrain:'Terrain',cursor_pack:'Cursor pack',emblem:'Emblem',weather:'Weather',pennant:'Pennant'};
-    data.dota=dt.map(([n,h,r,sl,im])=>{const tt=['bundle','courier','ward','loading_screen'].includes(sl)?sl:(h?'hero':'other');return{g:'dota',n,h,r,im:im??-1,t:tt,tl:tl[sl]||'',s:(n+' '+h).toLowerCase(),k:(DR[r]?.[0]||0)*10+(sl==='bundle'?2:0)}});
+    data.dota=dt.map(([n,h,r,sl,im])=>{const tt=['bundle','courier','ward','loading_screen'].includes(sl)?sl:(h?'hero':'other');return{g:'dota',n,h,r,im:im??-1,t:tt,tl:tl[sl]||'',s:(n+' '+h+' '+(HRU.get(h)||'')+' '+(DR[r]?.[1]||'')+' '+(DRU[r]||'')+' '+(tl[sl]||'')).toLowerCase().replace(/ё/g,'е'),k:(DR[r]?.[0]||0)*10+(sl==='bundle'?2:0)}});
     setupGame();
   }catch(e){$('note').textContent='Could not load the catalog: '+e.message}
   // облачное избранное: видно на всех устройствах
