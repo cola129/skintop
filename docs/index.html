@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SkinTop: CS2 and Dota 2 skin prices</title>
+<!--og-->
+<meta name="description" content="Every CS2 skin and Dota 2 item with prices from 5 marketplaces, plus price drops and a watchlist.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cola129.github.io/skintop/">
+<meta property="og:title" content="SkinTop: CS2 and Dota 2 skin prices">
+<meta property="og:description" content="Every CS2 skin and Dota 2 item with prices from 5 marketplaces, plus price drops and a watchlist.">
+<meta property="og:image" content="https://cola129.github.io/skintop/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🔪%3C/text%3E%3C/svg%3E">
+<!--/og-->
 <meta name="claude:search" content="SkinTop: a catalog of every CS2 skin and Dota 2 item with prices from the top 5 marketplaces: Skinport, DMarket, CSFloat, Market.Dota2, LIS-SKINS and Waxpeer. Sorted from most to least expensive, with search and filters for knives, gloves, wear, StatTrak, hero and rarity, plus a ranking of the cheapest marketplaces. Dark gaming interface, like a skin price comparison site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -31,7 +43,7 @@ header p{margin:4px 0 0;color:var(--mute)}
 .games{display:flex;gap:4px}
 .games a{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;font:700 22px Rajdhani,sans-serif;text-decoration:none;color:var(--mute);border-bottom:3px solid transparent}
 .games a[aria-current=page]{color:var(--ink);border-color:var(--g)}
-.games a[data-g=cs2]{--g:var(--cs)}.games a[data-g=dota]{--g:var(--dota)}.games a[data-g=watch]{--g:var(--acc)}.games a[data-g=markets]{--g:#3fcf7f}.games{overflow-x:auto}.games a{flex:none}#wc{font:600 13px Inter,sans-serif;color:var(--mute)}
+.games a[data-g=cs2]{--g:var(--cs)}.games a[data-g=dota]{--g:var(--dota)}.games a[data-g=watch]{--g:var(--acc)}.games a[data-g=markets]{--g:#3fcf7f}.games a[data-g=drops]{--g:var(--best)}.games{overflow-x:auto}.games a{flex:none}#wc{font:600 13px Inter,sans-serif;color:var(--mute)}
 .games i{width:10px;height:10px;border-radius:50%;background:var(--g)}
 </style>
 <header>
@@ -45,6 +57,7 @@ header p{margin:4px 0 0;color:var(--mute)}
     <nav class="games" aria-label="Game">
       <a href="#cs2" data-g="cs2" aria-current="page"><i></i>CS2</a>
       <a href="#dota" data-g="dota"><i></i>Dota 2</a>
+      <a href="#drops" data-g="drops"><i></i>Price drops</a>
       <a href="#watch" data-g="watch"><i></i>★ Watchlist <span id="wc"></span></a>
       <a href="#markets" data-g="markets"><i></i>Markets</a>
     </nav>
@@ -187,6 +200,7 @@ footer p{margin:0 0 6px;max-width:80ch}
     <p>Item lists: CSGO-API (ByMykel) and Dota 2 game files (d2vpkr). CS2 marketplaces: Skinport, DMarket, CSFloat, LIS-SKINS, Waxpeer. Dota 2 marketplaces: DMarket, Market.Dota2, LIS-SKINS, Skinport, Waxpeer. Each cell is the cheapest listing on that marketplace, in US dollars.</p>
     <p>Prices more than 3× an item’s reference price are dropped as troll listings. Doppler phase prices come from CSFloat, Waxpeer and LIS-SKINS; the other marketplaces don’t tell phases apart.</p>
     <p>Prices update automatically every 6 hours.</p>
+    <p><a style="color:inherit" href="https://cola129.github.io/refleks/projects/">More projects</a></p>
   </div>
 </footer>
 
@@ -219,7 +233,26 @@ const hasPrices=g=>Object.keys(prices[g]).length>0;
 const hit=x=>{const w=W[wk(x)],b=bp(x);return !!(w&&w.target!=null&&b!=null&&b<=w.target)};
 const hid=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return 'w'+h.toString(36)+s.length.toString(36)};
 
+// что подешевело: сравниваем нынешнюю цену с самой старой из последних 7 дней.
+// Редкие лоты с одного маркета и разовые выбросы не берём: нужно 3 маркета и ровная старая цена.
+let DROPS=null;
+function dropList(){
+  if(DROPS)return DROPS;if(!HIST||!data.cs2||!data.dota)return [];
+  const r=[];
+  for(const x of [...data.cs2,...data.dota]){
+    const p=prices[x.g][key(x)],h=HIST[x.g]&&HIST[x.g][key(x)];if(!p||!h||p.filter(v=>v!=null).length<3)continue;
+    const v=h.slice(-8).filter(n=>n!=null),now=bp(x);if(v.length<4||now==null)continue;
+    const old=v[0],med=[...v].sort((a,b)=>a-b)[v.length>>1];
+    if(old<5||old>med*1.25)continue;
+    const d=(1-now/old)*100;if(d>=5&&d<=60)r.push({x,old,d});
+  }
+  r.sort((a,b)=>b.d-a.d);DROPS=r;for(const o of r)o.x.drop=o;return r;
+}
 function rows(){
+  if(game==='drops'){
+    const q=$('q').value.trim().toLowerCase();
+    return dropList().map(o=>o.x).filter(x=>(cat==='all'||x.g===cat)&&(!q||x.s.includes(q)));
+  }
   if(game==='watch'){
     const r=[...(data.cs2||[]),...(data.dota||[])].filter(x=>W[wk(x)]);
     const q=$('q').value.trim().toLowerCase();
@@ -264,7 +297,7 @@ function card(x,i){
   if(x.items)return tile(x,i);
   const MK=MKS[x.g],p=prices[x.g][key(x)],b=best(p),w=W[wk(x)],sp=sprite(x,64);
   const tg=w&&w.target!=null?`<span class="tg ${hit(x)?'ok':''}">${hit(x)?'✓ below target':'target'} ${money(w.target)}</span>`:'';
-  return `<div class="row${sp?' t':''}${hit(x)?' hit':''}" style="--r:${color(x)}" data-i="${i}">${sp?`<div class="th" style="${sp}"></div>`:''}<div><div class="nm">${esc(x.d||x.n)}</div><div class="sub">${esc(subOf(x))}${game==='watch'?' · '+(x.g==='cs2'?'CS2':'Dota 2'):''} ${tg}</div></div>
+  return `<div class="row${sp?' t':''}${hit(x)?' hit':''}" style="--r:${color(x)}" data-i="${i}">${sp?`<div class="th" style="${sp}"></div>`:''}<div><div class="nm">${esc(x.d||x.n)}</div><div class="sub">${esc(subOf(x))}${game==='watch'||game==='drops'?' · '+(x.g==='cs2'?'CS2':'Dota 2'):''} ${game==='drops'?`<span class="tg ok">−${x.drop.d.toFixed(0)}%, was ${money(x.drop.old)}</span>`:''} ${tg}</div></div>
     <div class="bx"><div class="best">${b?money(b[0]):'—'}<small>${b?esc(MK[b[1]]):'no price'}</small></div><button class="st" data-s="${i}" aria-pressed="${!!w}" aria-label="Add to watchlist">${w?'★':'☆'}</button></div>
     <div class="mk">${MK.map((m,j)=>`<span class="${b&&b[1]===j?'lo':''}"><em>${m}</em><b>${money(p?p[j]:null)}</b></span>`).join('')}</div></div>`;
 }
@@ -272,21 +305,23 @@ function card(x,i){
 function draw(reset){
   if(reset){shown=200;list=rows()}
   const sk=game==='cs2'&&$('view').value==='skins';$('list').classList.toggle('grid',sk);
-  const empty=game==='watch'?'Nothing here yet. Tap ☆ on any skin to add it to your watchlist.':'Nothing found.';
+  const empty=game==='drops'?(HIST?'No notable price drops this week.':'Loading price history…'):game==='watch'?'Nothing here yet. Tap ☆ on any skin to add it to your watchlist.':'Nothing found.';
   $('list').innerHTML=list.length?list.slice(0,shown).map(card).join(''):`<div class="empty">${empty}</div>`;
   $('more').hidden=shown>=list.length;$('more').textContent='Show more ('+Math.min(shown,list.length).toLocaleString('en-US')+' of '+list.length.toLocaleString('en-US')+' shown)';
-  $('count').textContent=game==='watch'?list.length+' in watchlist, '+list.filter(hit).length+' at or below target':list.length.toLocaleString('en-US')+' '+(sk?'skins ('+list.reduce((s,G)=>s+G.items.filter(x=>{const f1=$('f1').value,f2=$('f2').value,b=bp(x);if(f1!=='all'&&x.w!==+f1)return false;if(f2==='st'&&x.f!==1||f2==='sv'&&x.f!==2||f2==='no'&&x.f!==0)return false;return b!=null&&b>=MIN.cs2}).length,0).toLocaleString('en-US')+' listings)':game==='cs2'?'listings':'items')+(hasPrices(game)?' from $'+MIN[game]:'');
+  $('count').textContent=game==='drops'?list.length.toLocaleString('en-US')+' items got cheaper':game==='watch'?list.length+' in watchlist, '+list.filter(hit).length+' at or below target':list.length.toLocaleString('en-US')+' '+(sk?'skins ('+list.reduce((s,G)=>s+G.items.filter(x=>{const f1=$('f1').value,f2=$('f2').value,b=bp(x);if(f1!=='all'&&x.w!==+f1)return false;if(f2==='st'&&x.f!==1||f2==='sv'&&x.f!==2||f2==='no'&&x.f!==0)return false;return b!=null&&b>=MIN.cs2}).length,0).toLocaleString('en-US')+' listings)':game==='cs2'?'listings':'items')+(hasPrices(game)?' from $'+MIN[game]:'');
   const n=Object.keys(W).length;$('wc').textContent=n?n:'';
 }
 
 function setupGame(){
-  game=location.hash==='#dota'?'dota':location.hash==='#watch'?'watch':location.hash==='#markets'?'markets':'cs2';cat='all';
+  game=location.hash==='#dota'?'dota':location.hash==='#watch'?'watch':location.hash==='#markets'?'markets':location.hash==='#drops'?'drops':'cs2';cat='all';
   const mko=game==='markets';$('mk').classList.toggle('on',mko);document.querySelectorAll('.ctl,#chips,#count,#list,#note').forEach(e=>e.style.display=mko?'none':'');if(mko){$('wchips').hidden=true;$('more').hidden=true;document.querySelectorAll('.games a').forEach(a=>a.setAttribute('aria-current',a.dataset.g===game?'page':'false'));drawMarkets();return}
   document.querySelectorAll('.games a').forEach(a=>a.setAttribute('aria-current',a.dataset.g===game?'page':'false'));
-  const w=game==='watch';
-  ['sort','f1','f2','chips'].forEach(id=>$(id).hidden=w);
+  const w=game==='watch',dr=game==='drops';
+  if(dr&&!HIST)loadHist().then(()=>{if(game==='drops')draw(true)});
+  ['sort','f1','f2'].forEach(id=>$(id).hidden=w||dr);$('chips').hidden=w;
+  if(dr)$('chips').innerHTML=[['all','All'],['cs2','CS2'],['dota','Dota 2']].map(([k,l])=>`<button data-c="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('');
   $('view').hidden=game!=='cs2';wp='all';wchips();
-  if(!w){
+  if(!w&&!dr){
     const C=game==='cs2'?CSCAT:DTYPE;
     $('chips').innerHTML=C.map(([k,l])=>`<button data-c="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('');
     if(game==='cs2'){
@@ -306,6 +341,7 @@ function note(){
   const n=$('note');
   const when=updated?new Date(updated).toLocaleString('en-US',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
   if(game==='watch'){n.innerHTML='Your starred skins. Set a target in a skin’s card and its row turns green when the price drops to it. Prices updated <b>'+esc(when)+'</b>.'+(db?'':' Your watchlist is saved in this browser only.');return}
+  if(game==='drops'){n.innerHTML='Items that got at least 5% cheaper over the last 7 days, biggest drops first. Only items from $5 that are listed on 3 or more marketplaces. Prices updated <b>'+esc(when)+'</b>.';return}
   if(!data[game]){n.textContent='Loading catalog…';return}
   if(hasPrices(game))n.innerHTML='Prices updated <b>'+esc(when)+'</b>. Showing items from $'+MIN[game]+', most expensive first. Click a skin to see prices on every marketplace.';
   else n.innerHTML='<b>Marketplace prices are not loaded yet.</b> The list is sorted by rarity for now.';
